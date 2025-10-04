@@ -1,0 +1,51 @@
+🧾 1. Génération des clés (fait une seule fois)
+Une clé privée est générée (gardée secrète, côté développeur ou serveur).
+
+Une clé publique correspondante est dérivée (peut être diffusée dans l'appareil embarqué).
+
+✍️ 2. Signature du firmware (ou message)
+Cette étape se fait hors ligne, avant la distribution du firmware.
+
+Le développeur calcule le haché (digest) du firmware :
+
+hash = Hash(firmware) (ex : SHA-256, xxHash, etc.)
+
+Il génère une signature numérique avec sa clé privée :
+
+signature = Sign(hash, clé_privée)
+
+Cette signature prouve que le firmware vient de l’auteur autorisé et n’a pas été modifié.
+
+Il envoie :
+
+Le firmware
+
+La signature
+
+(éventuellement) la clé publique ou une empreinte de celle-ci
+
+✅ 3. Vérification dans le microcontrôleur
+Cette étape est effectuée par le bootloader ou les fonctions de sécurité dans la flash.
+
+Le bootloader reçoit :
+
+Le firmware
+
+La signature
+
+Il a déjà en mémoire la clé publique du développeur
+
+Il calcule à nouveau le hash du firmware reçu :
+
+hash_recalculé = Hash(firmware)
+
+Il vérifie la signature avec la clé publique :
+
+est_valide = Verify(hash_recalculé, signature, clé_publique)
+
+Si est_valide == true, alors :
+
+Le firmware est authentique (vient du bon développeur)
+
+Il est intègre (non modifié)
+
